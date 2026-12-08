@@ -1,0 +1,6 @@
+[package]
+name = "lesson_intermediate_13_mutex_and_rwlock"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]

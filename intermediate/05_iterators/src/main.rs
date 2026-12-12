@@ -12,7 +12,7 @@
 // - Deret angka dari iterator `Counter` dan `Fib`
 
 fn main() {
-    let numbers = vec![1, 2, 3, 4, 5, 6];
+    let numbers = [1, 2, 3, 4, 5, 6];
 
     println!("=== Lazy vs collect ===");
     println!("sebelum iterator dibuat");
@@ -28,6 +28,8 @@ fn main() {
     println!("=== filter dan fold ===");
     let genap: Vec<i32> = numbers.iter().copied().filter(|n| n % 2 == 0).collect();
     println!("bilangan genap: {genap:?}");
+    // Sengaja memakai `fold` (bukan `sum`) untuk mendemokan akumulator manual.
+    #[allow(clippy::unnecessary_fold)]
     let total: i32 = numbers.iter().fold(0, |acc, n| acc + n);
     println!("jumlah seluruh elemen (fold): {total}");
     let faktorial: i32 = (1..=5).product();
@@ -102,7 +104,7 @@ impl Iterator for Fib {
     fn next(&mut self) -> Option<u64> {
         let hasil = self.a;
         self.a = self.b;
-        self.b = hasil + self.b;
+        self.b += hasil;
         Some(hasil)
     }
 }

@@ -1,4 +1,11 @@
 [workspace]
 resolver = "3"
-members = ["beginner/*", "intermediate/*", "advanced/*"]
+members = [
+    "beginner/*",
+    "intermediate/*",
+    "advanced/*",
+    # Didaftarkan eksplisit karena glob `advanced/*` tidak rekursif. Crate ini
+    # adalah proc-macro nyata yang dipakai lesson 13_procedural_macros.
+    "advanced/13_procedural_macros/derive_macros",
+]
 default-members = ["beginner/01_hello_world"]

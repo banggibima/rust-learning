@@ -66,8 +66,7 @@ async fn main() {
 
         runtime.block_on(async {
             sleep(Duration::from_millis(10)).await;
-            let value = tokio::spawn(async { 21 * 2 }).await.unwrap();
-            value
+            tokio::spawn(async { 21 * 2 }).await.unwrap()
         })
     });
 

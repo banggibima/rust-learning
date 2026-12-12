@@ -85,8 +85,12 @@ fn main() {
 
     println!("=== unwrap_or, unwrap_or_else, expect ===");
     let hasil: Result<i32, MathError> = Err(MathError::DivideByZero);
-    println!("unwrap_or = {}", hasil.unwrap_or(-1));
+    // Sengaja mendemokan `unwrap_or` pada nilai Err yang literal.
+    #[allow(clippy::unnecessary_literal_unwrap)]
+    let nilai_default = hasil.unwrap_or(-1);
+    println!("unwrap_or = {nilai_default}");
     let hasil2: Result<i32, MathError> = Err(MathError::DivideByZero);
+    #[allow(clippy::unnecessary_literal_unwrap)]
     let cadangan = hasil2.unwrap_or_else(|e| {
         println!("  fallback karena: {e}");
         0
@@ -95,6 +99,8 @@ fn main() {
 
     // expect dipakai hanya jika yakin Ok; akan panic kalau Err.
     let ok: Result<i32, MathError> = Ok(7);
-    println!("expect = {}", ok.expect("seharusnya Ok"));
+    #[allow(clippy::unnecessary_literal_unwrap)]
+    let nilai = ok.expect("seharusnya Ok");
+    println!("expect = {nilai}");
     println!("=== Selesai ===");
 }

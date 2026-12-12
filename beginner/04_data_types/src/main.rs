@@ -30,7 +30,8 @@ fn main() {
 
     println!("=== Float ===");
 
-    let pi: f64 = 3.14159;
+    // Pakai konstanta std daripada menulis 3.14159 (clippy::approx_constant).
+    let pi: f64 = std::f64::consts::PI;
     let negatif: f32 = -2.5;
     println!("pi = {pi}, negatif = {negatif}");
     println!("pi dibulatkan = {}", pi.round());

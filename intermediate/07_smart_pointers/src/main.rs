@@ -63,7 +63,7 @@ fn main() {
     let boxed_text = MyBox::new(String::from("deref bekerja"));
     // Deref coercion: &MyBox<String> -> &String -> &str
     let panjang: usize = boxed_text.len();
-    println!("  isi: {}", &*boxed_text);
+    println!("  isi: {}", *boxed_text);
     println!("  panjang: {panjang}");
 
     println!("=== Drop ===");

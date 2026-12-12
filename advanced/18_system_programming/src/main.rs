@@ -15,6 +15,7 @@ use std::process::Command;
 
 fn main() {
     println!("=== Command: uname -a ===");
+    #[cfg(unix)]
     match Command::new("uname").arg("-a").output() {
         Ok(output) if output.status.success() => {
             let text = String::from_utf8_lossy(&output.stdout);
@@ -23,6 +24,8 @@ fn main() {
         Ok(output) => println!("  uname keluar dengan status {}", output.status),
         Err(error) => println!("  gagal menjalankan uname: {error}"),
     }
+    #[cfg(not(unix))]
+    println!("  uname hanya tersedia di Unix; lewati di platform ini.");
 
     println!("=== Command: echo ===");
     match Command::new("echo").arg("halo dari proses anak").output() {
@@ -37,12 +40,16 @@ fn main() {
     }
 
     println!("=== environment variable ===");
-    match env::var("HOME") {
+    // HOME di Unix, USERPROFILE di Windows.
+    match env::var("HOME").or_else(|_| env::var("USERPROFILE")) {
         Ok(home) => println!("  HOME = {home}"),
-        Err(_) => println!("  HOME tidak diset"),
+        Err(_) => println!("  HOME/USERPROFILE tidak diset"),
     }
     println!("  jumlah variabel environment = {}", env::vars().count());
-    let path_entries = env::var("PATH").map(|p| p.split(':').count()).unwrap_or(0);
+    // split_paths memakai pemisah yang benar di setiap platform (';' di Windows).
+    let path_entries = env::var_os("PATH")
+        .map(|path| env::split_paths(&path).count())
+        .unwrap_or(0);
     println!("  jumlah entri PATH = {path_entries}");
     println!("  argumen proses = {} item", env::args().count());
 
@@ -62,23 +69,21 @@ fn main() {
 
     let metadata = fs::metadata(&file_path).expect("gagal membaca metadata");
     println!("  ukuran = {} byte", metadata.len());
-    println!("  readonly awal = {}", metadata.permissions().readonly());
+    let original = metadata.permissions();
+    println!("  readonly awal = {}", original.readonly());
 
-    let mut permissions = metadata.permissions();
-    permissions.set_readonly(true);
-    fs::set_permissions(&file_path, permissions).expect("gagal mengubah permission");
+    let mut readonly_perm = original.clone();
+    readonly_perm.set_readonly(true);
+    fs::set_permissions(&file_path, readonly_perm).expect("gagal mengubah permission");
     let readonly = fs::metadata(&file_path)
         .expect("metadata setelah chmod")
         .permissions()
         .readonly();
     println!("  readonly setelah chmod = {readonly}");
 
-    // Kembalikan permission agar pembersihan tidak terhalang.
-    let mut permissions = fs::metadata(&file_path)
-        .expect("metadata sebelum restore")
-        .permissions();
-    permissions.set_readonly(false);
-    fs::set_permissions(&file_path, permissions).expect("gagal restore permission");
+    // Kembalikan permission asli (bukan set_readonly(false), yang akan membuat
+    // file writable untuk semua user) agar pembersihan tidak terhalang.
+    fs::set_permissions(&file_path, original).expect("gagal restore permission");
 
     fs::remove_file(&file_path).expect("gagal menghapus file");
     fs::remove_dir(&directory).expect("gagal menghapus direktori");

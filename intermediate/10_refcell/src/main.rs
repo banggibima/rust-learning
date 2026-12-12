@@ -44,12 +44,7 @@ impl TreeNode {
 }
 
 fn total(node: &Rc<TreeNode>) -> i32 {
-    let anak: i32 = node
-        .children
-        .borrow()
-        .iter()
-        .map(|child| total(child))
-        .sum();
+    let anak: i32 = node.children.borrow().iter().map(total).sum();
     node.value + anak
 }
 

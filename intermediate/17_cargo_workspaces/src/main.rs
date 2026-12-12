@@ -21,10 +21,10 @@ fn find_workspace_root(start: &Path) -> Option<PathBuf> {
     let mut current = Some(start);
     while let Some(dir) = current {
         let manifest = dir.join("Cargo.toml");
-        if let Ok(contents) = fs::read_to_string(&manifest) {
-            if contents.lines().any(|line| line.trim() == "[workspace]") {
-                return Some(dir.to_path_buf());
-            }
+        if let Ok(contents) = fs::read_to_string(&manifest)
+            && contents.lines().any(|line| line.trim() == "[workspace]")
+        {
+            return Some(dir.to_path_buf());
         }
         current = dir.parent();
     }

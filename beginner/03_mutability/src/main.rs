@@ -40,10 +40,14 @@ fn main() {
     println!("total = {total}");
 
     // `mut` juga diperlukan untuk memanggil method yang mengubah nilai.
-    let mut daftar = Vec::new();
-    daftar.push("apel");
-    daftar.push("jeruk");
-    println!("daftar = {daftar:?}");
+    // Sengaja memakai `Vec::new()` + `push` agar terlihat efek `mut`.
+    #[allow(clippy::vec_init_then_push)]
+    {
+        let mut daftar = Vec::new();
+        daftar.push("apel");
+        daftar.push("jeruk");
+        println!("daftar = {daftar:?}");
+    }
 
     // Mutability bersifat per-binding: cloning akan membuat binding baru
     // yang tetap immutable kecuali ditandai `mut`.

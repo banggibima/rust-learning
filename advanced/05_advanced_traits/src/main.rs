@@ -112,7 +112,7 @@ trait Lender {
 impl Lender for String {
     type Item<'a> = &'a str;
 
-    fn lend<'a>(&'a self) -> &'a str {
+    fn lend(&self) -> &str {
         self.as_str()
     }
 }

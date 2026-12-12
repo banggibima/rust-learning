@@ -44,6 +44,8 @@ fn main() {
 
     let start = Instant::now();
     let mut indexed_sum = 0u64;
+    // Loop indeks sengaja dipertahankan untuk dibandingkan dengan iterator.
+    #[allow(clippy::needless_range_loop)]
     for index in 0..data.len() {
         indexed_sum = indexed_sum.wrapping_add(black_box(data[index]));
     }

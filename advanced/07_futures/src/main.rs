@@ -12,25 +12,15 @@
 
 use std::future::Future;
 use std::pin::Pin;
-use std::sync::Arc;
-use std::task::{Context, Poll, Wake, Waker};
+use std::task::{Context, Poll, Waker};
 
-// Waker no-op: cukup untuk executor busy-loop yang langsung poll ulang.
-struct NoopWaker;
-
-impl Wake for NoopWaker {
-    fn wake(self: Arc<Self>) {}
-}
-
-fn noop_waker() -> Waker {
-    Waker::from(Arc::new(NoopWaker))
-}
+// Waker no-op cukup untuk executor busy-loop yang langsung poll ulang.
+// Sejak Rust 1.85 std menyediakan versi siap pakai: `Waker::noop()`.
 
 // block_on minimal: poll sampai Ready. Karena semua future di sini
 // dijamin membuat progress, busy loop tidak akan berputar selamanya.
 fn block_on<F: Future>(future: F) -> F::Output {
-    let waker = noop_waker();
-    let mut context = Context::from_waker(&waker);
+    let mut context = Context::from_waker(Waker::noop());
     let mut future = Box::pin(future);
 
     loop {
@@ -101,16 +91,16 @@ where
     fn poll(self: Pin<&mut Self>, context: &mut Context<'_>) -> Poll<Self::Output> {
         let this = self.get_mut();
 
-        if this.result_a.is_none() {
-            if let Poll::Ready(value) = Pin::new(&mut this.a).poll(context) {
-                this.result_a = Some(value);
-            }
+        if this.result_a.is_none()
+            && let Poll::Ready(value) = Pin::new(&mut this.a).poll(context)
+        {
+            this.result_a = Some(value);
         }
 
-        if this.result_b.is_none() {
-            if let Poll::Ready(value) = Pin::new(&mut this.b).poll(context) {
-                this.result_b = Some(value);
-            }
+        if this.result_b.is_none()
+            && let Poll::Ready(value) = Pin::new(&mut this.b).poll(context)
+        {
+            this.result_b = Some(value);
         }
 
         match (this.result_a.take(), this.result_b.take()) {

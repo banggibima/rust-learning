@@ -45,9 +45,9 @@ impl<'a> Excerpt<'a> {
     }
 }
 
-/// Beberapa lifetime sekaligus: `'a` dan `'b` independen,
-/// hasil selalu mengikuti `'a` karena berasal dari `first`.
-fn pick_first<'a, 'b>(first: &'a str, _second: &'b str) -> &'a str {
+/// Beberapa reference sekaligus: hanya lifetime yang muncul di output (`'a`)
+/// yang perlu diberi nama, `_second` cukup memakai lifetime elided.
+fn pick_first<'a>(first: &'a str, _second: &str) -> &'a str {
     first
 }
 

@@ -43,7 +43,7 @@ fn main() {
     println!("  read_at(1) = {second}");
 
     println!("=== get_unchecked ===");
-    let values = vec![1, 2, 3, 4, 5];
+    let values = [1, 2, 3, 4, 5];
     // Safety: index 3 < values.len().
     let unchecked = unsafe { *values.get_unchecked(3) };
     println!("  get_unchecked(3) = {unchecked}");

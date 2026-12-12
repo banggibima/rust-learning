@@ -90,7 +90,10 @@ fn main() {
     }
 
     let kosong: Option<i32> = None;
-    println!("kosong.unwrap_or(0) = {}", kosong.unwrap_or(0));
+    // Sengaja mendemokan `unwrap_or` pada nilai None yang literal.
+    #[allow(clippy::unnecessary_literal_unwrap)]
+    let nilai_default = kosong.unwrap_or(0);
+    println!("kosong.unwrap_or(0) = {nilai_default}");
 
     println!("=== Selesai ===");
 }

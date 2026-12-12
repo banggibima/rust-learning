@@ -67,7 +67,9 @@ fn hitung_panjang(s: &str) -> usize {
     s.chars().count()
 }
 
-fn urutkan(data: &mut Vec<i32>) {
+// Terima `&mut [i32]` (slice) alih-alih `&mut Vec<i32>`: lebih umum dan
+// Vec otomatis di-deref ke slice saat dipinjam.
+fn urutkan(data: &mut [i32]) {
     data.sort();
 }
 
